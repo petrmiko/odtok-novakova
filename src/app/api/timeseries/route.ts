@@ -42,7 +42,7 @@ async function provideTimeSeriesData(startDate?: string, endDate?: string): Prom
 	const dataType = diffInDays > 31 ? 'dataD' : 'data'
 
 	const url = new URL('https://dobrany.chytrejsimesto.cz/api/device/data/log')
-	url.searchParams.append('devID', 'SCC.IOT.CZ00256552OWN-6D6F555331FFFF58')
+	url.searchParams.append('devIDList', 'SCC.IOT.CZ00256552OWN-6D6F555331FFFF58')
 	url.searchParams.append('type', dataType)
 	url.searchParams.append('dateFrom', start.toISOString())
 	url.searchParams.append('dateTo', end.toISOString())

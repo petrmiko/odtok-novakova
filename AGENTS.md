@@ -6,7 +6,7 @@ Water level monitoring dashboard (Next.js App Router, MUI + Tailwind, Recharts, 
 
 ## Tooling
 
-**Runtime:** [mise-en-place](https://mise.jdx.dev) manages the `bun` version — run `mise install` before anything else to get the correct Bun version (1.3.12) on your PATH.
+**Runtime:** [mise-en-place](https://mise.jdx.dev) manages the `bun` version — run `mise install` before anything else to get the correct Bun version (1.4.5) on your PATH.
 
 **Package manager:** `bun` (not npm/yarn/pnpm).
 
