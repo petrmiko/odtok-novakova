@@ -8,6 +8,8 @@ import { cs } from 'date-fns/locale'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import TrendingDownIcon from '@mui/icons-material/TrendingDown'
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat'
+import BatteryAlertIcon from '@mui/icons-material/BatteryAlert'
+import BatteryFullIcon from '@mui/icons-material/BatteryFull'
 import TimeSeriesChart from '@/components/TimeSeriesChart'
 import DateRangePicker from '@/components/DateRangePicker'
 import StatsTable from '@/components/StatsTable'
@@ -82,6 +84,18 @@ function HomePage() {
 		},
 	})
 
+	const { data: device } = useQuery({
+		queryKey: ['device'],
+		refetchInterval: 5 * 60000,
+		queryFn: async (): Promise<{ batteryLow: boolean }> => {
+			const response = await fetch('/api/device')
+			if (!response.ok) {
+				throw new Error('Failed to fetch device')
+			}
+			return response.json()
+		},
+	})
+
 	const handleDateRangeChange = (startDate: Date | null, endDate: Date | null) => {
 		if (startDate && endDate) {
 			setDateRange([startDate, endDate])
@@ -99,9 +113,23 @@ function HomePage() {
 	return (
 		<ThemeProvider theme={theme}>
 			<main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 px-4 py-8 sm:px-8">
-				<header>
-					<h1 className="text-3xl font-bold tracking-tight">Odtok Novákova</h1>
-					<p className="text-muted">Hladina vody v odtokovém příkopu, Dobřany</p>
+				<header className="flex flex-wrap items-start justify-between gap-4">
+					<div>
+						<h1 className="text-3xl font-bold tracking-tight">Odtok Novákova</h1>
+						<p className="text-muted">Hladina vody v odtokovém příkopu, Dobřany</p>
+					</div>
+					{device && (
+						<p
+							className={`flex items-center gap-1 rounded-full border border-border px-3 py-1 text-sm font-medium ${device.batteryLow ? 'text-red-500' : 'text-emerald-500'}`}
+						>
+							{device.batteryLow ? (
+								<BatteryAlertIcon fontSize="small" />
+							) : (
+								<BatteryFullIcon fontSize="small" />
+							)}
+							{device.batteryLow ? 'Slabá baterie' : 'Baterie v pořádku'}
+						</p>
+					)}
 				</header>
 
 				<section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
