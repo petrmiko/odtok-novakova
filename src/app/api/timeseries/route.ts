@@ -85,7 +85,9 @@ export async function GET(request: Request) {
 	const response = await provideTimeSeriesData(startDate || undefined, endDate || undefined)
 
 	if (response.status !== 'ok') {
-		return NextResponse.json(response, { status: response.err_code >= 400 ? response.err_code : 500 })
+		return NextResponse.json(response, {
+			status: response.err_code >= 400 ? response.err_code : 500,
+		})
 	}
 
 	const chartData = response.data.map((item: TimeSeriesItem) => ({
