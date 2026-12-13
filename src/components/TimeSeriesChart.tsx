@@ -89,13 +89,10 @@ export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
 		.filter((interval) => interval > 0)
 		.sort((a, b) => a - b)
 	const medianInterval = intervals.length ? intervals[Math.floor(intervals.length / 2)] : 0
+	const gapThreshold = Math.max(3 * medianInterval, 24 * 3600000)
 	const formattedData = points.flatMap((point, index) => {
 		const previous = index > 0 ? points[index - 1] : undefined
-		if (
-			!previous ||
-			!medianInterval ||
-			point.timestamp - previous.timestamp <= 3 * medianInterval
-		) {
+		if (!previous || !medianInterval || point.timestamp - previous.timestamp <= gapThreshold) {
 			return [point]
 		}
 		const midpoint = Math.round((previous.timestamp + point.timestamp) / 2)
