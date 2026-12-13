@@ -15,6 +15,7 @@ jobs:
       RENOVATE_PLATFORM: forgejo
       RENOVATE_ENDPOINT: https://git.home.mikovi.net/api/v1/
       RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+      RENOVATE_GITHUB_COM_TOKEN: ${{ secrets.RENOVATE_GITHUB_COM_TOKEN }}
       RENOVATE_GIT_AUTHOR: 'Renovate Bot <renovate@mikovi.net>'
       LOG_LEVEL: info
     steps:
