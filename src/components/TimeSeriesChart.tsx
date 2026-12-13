@@ -23,7 +23,7 @@ interface TimeSeriesChartProps {
 interface CustomTooltipProps {
 	active?: boolean
 	payload?: Array<{
-		value: number
+		value: number | null
 		payload: TimeSeriesData & { originalTimestamp: string }
 	}>
 	tooltipLabel: string
@@ -38,20 +38,21 @@ function CustomTooltip({
 	dateFormatter,
 	numberFormatter,
 }: CustomTooltipProps) {
-	if (active && payload && payload.length) {
-		const date = new Date(payload[0].payload.originalTimestamp)
-		const formattedDate = dateFormatter.format(date)
-
-		return (
-			<div className="rounded-lg border border-border bg-card p-2 text-foreground shadow-lg">
-				<p className="text-sm opacity-90">{formattedDate}</p>
-				<p className="text-sm font-bold">
-					{tooltipLabel}: {numberFormatter.format(payload[0].value)} cm
-				</p>
-			</div>
-		)
+	const first = payload?.[0]
+	if (!active || !first || first.value === null) {
+		return null
 	}
-	return null
+	const date = new Date(first.payload.originalTimestamp)
+	const formattedDate = dateFormatter.format(date)
+
+	return (
+		<div className="rounded-lg border border-border bg-card p-2 text-foreground shadow-lg">
+			<p className="text-sm opacity-90">{formattedDate}</p>
+			<p className="text-sm font-bold">
+				{tooltipLabel}: {numberFormatter.format(first.value)} cm
+			</p>
+		</div>
+	)
 }
 
 const subscribeToLocale = () => () => {}
@@ -77,13 +78,31 @@ export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
 	const { xAxisFormatter, dateFormatter } = getDateFormatters()
 	const numberFormatter = getNumberFormatter()
 
-	const formattedData = data.map((item) => {
-		const date = new Date(item.timestamp)
-		return {
-			...item,
-			originalTimestamp: item.timestamp,
-			timestamp: xAxisFormatter.format(date),
+	const points = data.map((item) => ({
+		timestamp: new Date(item.timestamp).getTime(),
+		originalTimestamp: item.timestamp,
+		value: item.value,
+	}))
+	const intervals = points
+		.slice(1)
+		.map((point, index) => point.timestamp - points[index].timestamp)
+		.filter((interval) => interval > 0)
+		.sort((a, b) => a - b)
+	const medianInterval = intervals.length ? intervals[Math.floor(intervals.length / 2)] : 0
+	const formattedData = points.flatMap((point, index) => {
+		const previous = index > 0 ? points[index - 1] : undefined
+		if (
+			!previous ||
+			!medianInterval ||
+			point.timestamp - previous.timestamp <= 3 * medianInterval
+		) {
+			return [point]
 		}
+		const midpoint = Math.round((previous.timestamp + point.timestamp) / 2)
+		return [
+			{ timestamp: midpoint, originalTimestamp: new Date(midpoint).toISOString(), value: null },
+			point,
+		]
 	})
 
 	return (
@@ -100,6 +119,10 @@ export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
 						<CartesianGrid vertical={false} stroke="currentColor" strokeOpacity={0.1} />
 						<XAxis
 							dataKey="timestamp"
+							type="number"
+							scale="time"
+							domain={['dataMin', 'dataMax']}
+							tickFormatter={(value: number) => xAxisFormatter.format(new Date(value))}
 							angle={-45}
 							textAnchor="end"
 							height={70}
@@ -120,6 +143,7 @@ export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
 						<Area
 							type="monotone"
 							dataKey="value"
+							connectNulls={false}
 							stroke="#0ea5e9"
 							strokeWidth={2}
 							fill="url(#waterFill)"
