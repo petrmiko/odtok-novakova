@@ -18,4 +18,4 @@ jobs:
       RENOVATE_GIT_AUTHOR: 'Renovate Bot <renovate@mikovi.net>'
       LOG_LEVEL: info
     steps:
-      - run: renovate
+      - run: renovate ${{ github.repository }}
