@@ -16,6 +16,6 @@ jobs:
       RENOVATE_ENDPOINT: https://git.home.mikovi.net/api/v1/
       RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
       RENOVATE_GIT_AUTHOR: 'Renovate Bot <renovate@mikovi.net>'
-      LOG_LEVEL: info
+      LOG_LEVEL: debug
     steps:
       - run: renovate ${{ github.repository }}
