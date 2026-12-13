@@ -10,7 +10,7 @@ jobs:
   renovate:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/renovatebot/renovate:45.17.0
+      image: ghcr.io/renovatebot/renovate:45.32.2
     env:
       RENOVATE_PLATFORM: forgejo
       RENOVATE_ENDPOINT: https://git.home.mikovi.net/api/v1/
