@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
@@ -25,12 +25,21 @@ interface DateRangePickerProps {
 	onDateRangeChange: (startDate: Date | null, endDate: Date | null) => void
 }
 
+const subscribeToLocale = () => () => {}
+
+const getBrowserLocale = () => {
+	const browserLocale = navigator.language.toLowerCase()
+	const languageCode = browserLocale.split('-')[0]
+	return languageCode in localeMap ? browserLocale : 'en'
+}
+
+const getServerLocale = () => 'en'
+
 export default function DateRangePicker({ onDateRangeChange }: DateRangePickerProps) {
-	const userLocale = useMemo(() => {
-		const browserLocale = navigator.language.toLowerCase()
-		const languageCode = browserLocale.split('-')[0]
-		return languageCode in localeMap ? browserLocale : 'en'
-	}, [])
+	// navigator does not exist while the page is prerendered on the server:
+	// React renders the server snapshot there and swaps in the browser locale
+	// after hydration, so the markup matches and nothing throws
+	const userLocale = useSyncExternalStore(subscribeToLocale, getBrowserLocale, getServerLocale)
 
 	const [dateRange, setDateRange] = useState<[Date | null, Date | null]>(() => [
 		startOfDay(new Date(Date.now() - 24 * 3600000)),

@@ -8,6 +8,7 @@ import {
 	ResponsiveContainer,
 	Label,
 } from 'recharts'
+import { useSyncExternalStore } from 'react'
 import { getDateFormatters, getNumberFormatter } from '@/utils/formatters'
 
 interface TimeSeriesData {
@@ -53,16 +54,26 @@ function CustomTooltip({
 	return null
 }
 
-const getTranslations = () => {
-	const browserLocale = navigator.language.toLowerCase()
+const subscribeToLocale = () => () => {}
+const getServerLocale = () => 'en'
+
+const getTranslations = (locale: string) => {
 	return {
-		label: browserLocale.startsWith('cs') ? 'Hladina (cm)' : 'Height (cm)',
-		tooltip: browserLocale.startsWith('cs') ? 'Hladina' : 'Height',
+		label: locale.startsWith('cs') ? 'Hladina (cm)' : 'Height (cm)',
+		tooltip: locale.startsWith('cs') ? 'Hladina' : 'Height',
 	}
 }
 
 export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
-	const translations = getTranslations()
+	// navigator does not exist while the page is prerendered on the server:
+	// React renders the server snapshot there and swaps in the browser locale
+	// after hydration, so the markup matches and nothing throws
+	const locale = useSyncExternalStore(
+		subscribeToLocale,
+		() => navigator.language.toLowerCase(),
+		getServerLocale,
+	)
+	const translations = getTranslations(locale)
 	const { xAxisFormatter, dateFormatter } = getDateFormatters()
 	const numberFormatter = getNumberFormatter()
 
