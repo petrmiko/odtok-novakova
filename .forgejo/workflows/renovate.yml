@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '30 4 * * *'
       timezone: Europe/Prague
+    - cron: '30 6 * * 1'
+      timezone: Europe/Prague
   workflow_dispatch:
 
 jobs:
