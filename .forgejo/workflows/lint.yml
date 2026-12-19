@@ -8,6 +8,7 @@ on:
 jobs:
   lint:
     runs-on: bun-latest
+    container: oven/bun:1.5.0
     steps:
       - uses: actions/checkout@v7
       - run: bun install --frozen-lockfile

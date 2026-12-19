@@ -18,3 +18,5 @@ bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+In Zed, TypeScript and TSX support requires the [TypeScript Language Server (`tsgo`)](https://github.com/zed-extensions/tsgo) extension.

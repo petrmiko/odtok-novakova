@@ -6,7 +6,7 @@ Water level monitoring dashboard (Next.js App Router, MUI + Tailwind, Recharts, 
 
 ## Tooling
 
-**Runtime:** [mise-en-place](https://mise.jdx.dev) manages the `bun` version — run `mise install` before anything else to get the correct Bun version (1.4.5) on your PATH.
+**Runtime:** [mise-en-place](https://mise.jdx.dev) manages the Bun version pinned in `mise.toml` — run `mise install` before anything else.
 
 **Package manager:** `bun` (not npm/yarn/pnpm).
 
@@ -30,7 +30,7 @@ bun install    # installs dependencies
 
 - Tabs for indentation
 - No comments — prefer self-documenting names
-- Linter config in `.oxlintrc.json` and formatter config in `.oxfmtrc.json` are authoritative; defer to them
+- Use Bun's built-in `bun lint --no-script` and `bun fmt` with the project configs in `.oxlintrc.json` and `.oxfmtrc.json`
 
 <!-- BEGIN:nextjs-agent-rules -->
 
